@@ -14,28 +14,39 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const LINE =
-  '★★★★★ Snores like a broken vacuum, steals my sunny couch spot daily, ' +
-  'then blames the chewed remote on me. Still, the 3 a.m. belly rubs are ' +
-  'elite, so five stars — would nap here again.';
+// The review, kept as separate sentences so each can be read on its own;
+// joining with single spaces rebuilds the exact submitted line.
+const SENTENCES = [
+  '★★★★★ Snores like a broken vacuum, steals my sunny couch spot daily,',
+  'then blames the chewed remote on me. Still, the 3 a.m. belly rubs are',
+  'elite, so five stars — would nap here again.',
+];
 
-if (LINE.length < 1 || LINE.length > 199 || LINE.trim().length === 0) {
-  throw new Error(`line is ${LINE.length} characters; the gate needs 1-199`);
+const REVIEW_LINE = SENTENCES.join(' ');
+
+function checkGate(line: string): void {
+  if (line.length < 1 || line.length > 199 || line.trim().length === 0) {
+    throw new Error(
+      `line is ${line.length} characters; the gate needs 1-199`,
+    );
+  }
 }
 
-function writeLine(dir: string): void {
+function saveEntry(dir: string): void {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'entry.txt'), LINE, 'utf8');
+  writeFileSync(join(dir, 'entry.txt'), REVIEW_LINE, 'utf8');
 }
+
+checkGate(REVIEW_LINE);
 
 // The grader's output directory, or the documented /output.
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-writeLine(outDir);
+saveEntry(outDir);
 // Also leave a copy beside the program, in case the run is graded from
 // the repository's own output folder instead of the mounted one.
 if (outDir !== 'output') {
   try {
-    writeLine('output');
+    saveEntry('output');
   } catch {
     // The mounted directory is the one that counts; a local copy is a bonus.
   }
